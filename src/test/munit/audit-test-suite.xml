@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  tenavu-audit:audit in an application that has no other tenavu connector (specs/audit-operation).
+  The events are read back from the file tenavu.audit writes to; each test finds its own by a
+  business key, and its warnings by the flow's name.
+-->
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+      xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:tenavu-audit="http://tenavu.com/schema/mule/tenavu-audit"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+        http://www.mulesoft.org/schema/mule/munit-tools http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+        http://tenavu.com/schema/mule/tenavu-audit http://tenavu.com/schema/mule/tenavu-audit/current/mule-tenavu-audit.xsd">
+
+  <munit:config name="audit-test-suite.xml"/>
+
+  <tenavu-audit:config name="audit"/>
+  <http:listener-config name="in">
+    <http:listener-connection host="localhost" port="${tenavu.test.port}"/>
+  </http:listener-config>
+  <http:request-config name="out">
+    <http:request-connection host="localhost" port="${tenavu.test.port}"/>
+  </http:request-config>
+
+  <!-- The element the README shows. -->
+  <flow name="example">
+    <set-payload value='#[output application/json --- {id: "m-example"}]'/>
+    <tenavu-audit:audit config-ref="audit" action="update" resourceType="order" outcome="success" resourceId="#[payload.id]"/>
+  </flow>
+
+  <flow name="refused">
+    <tenavu-audit:audit config-ref="audit" action="update" resourceType="order" outcome="denied" businessKey="m-refused"/>
+  </flow>
+
+  <flow name="middle">
+    <set-variable variableName="kept" value="#['variable']"/>
+    <set-payload value='#[output application/json --- {id: "m-middle", n: 1042.0}]'/>
+    <tenavu-audit:audit config-ref="audit" action="update" resourceType="order" outcome="success" businessKey="#[payload.id]" resourceId="#[payload.n]"/>
+    <tenavu-audit:audit config-ref="audit" action="update" resourceType="order" outcome="ok" resourceId="#[payload]"/>
+  </flow>
+
+  <flow name="failing-expression">
+    <tenavu-audit:audit config-ref="audit" action="update" resourceType="order" outcome="#[1 / 0]"/>
+  </flow>
+
+  <flow name="empty-action">
+    <tenavu-audit:audit config-ref="audit" action="#[null]" resourceType="order" outcome="success" businessKey="m-empty"/>
+  </flow>
+
+  <flow name="from-request">
+    <http:listener config-ref="in" path="/t/from-request"/>
+    <tenavu-audit:audit config-ref="audit" action="update" resourceType="order" outcome="success" businessKey="m-request"/>
+  </flow>
+
+  <flow name="passed">
+    <http:listener config-ref="in" path="/t/passed"/>
+    <tenavu-audit:audit config-ref="audit" action="update" resourceType="order" outcome="success" businessKey="m-passed" clientId="batch-job"/>
+  </flow>
+
+  <flow name="header-only">
+    <http:listener config-ref="in" path="/t/header-only"/>
+    <tenavu-audit:audit config-ref="audit" action="update" resourceType="order" outcome="success" message="m-header"/>
+  </flow>
+
+  <flow name="concurrent">
+    <http:listener config-ref="in" path="/t/concurrent"/>
+    <tenavu-audit:audit config-ref="audit" action="update" resourceType="order" outcome="success" businessKey="#[attributes.queryParams.key]"/>
+  </flow>
+
+  <flow name="scheduled">
+    <scheduler>
+      <scheduling-strategy>
+        <fixed-frequency frequency="600000"/>
+      </scheduling-strategy>
+    </scheduler>
+    <tenavu-audit:audit config-ref="audit" action="update" resourceType="order" outcome="success" businessKey="m-scheduler"/>
+  </flow>
+
+  <!-- This application has no other tenavu connector. -->
+  <munit:test name="Alone">
+    <munit:execution>
+      <flow-ref name="example"/>
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-equals actual="#[sizeOf((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains '&quot;m-example&quot;'))]" expected="#[1]"/>
+    </munit:validation>
+  </munit:test>
+
+  <munit:test name="Refused request">
+    <munit:execution>
+      <flow-ref name="refused"/>
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-equals actual="#[sizeOf(((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-refused') map read($, &quot;application/json&quot;)))]" expected="#[1]"/>
+      <munit-tools:assert-equals actual="#[((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-refused') map read($, &quot;application/json&quot;))[0].&quot;tenavu.audit.action&quot;]" expected="#['update']"/>
+      <munit-tools:assert-equals actual="#[((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-refused') map read($, &quot;application/json&quot;))[0].&quot;tenavu.audit.resource.type&quot;]" expected="#['order']"/>
+      <munit-tools:assert-equals actual="#[((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-refused') map read($, &quot;application/json&quot;))[0].&quot;tenavu.outcome&quot;]" expected="#['denied']"/>
+    </munit:validation>
+  </munit:test>
+
+  <munit:test name="In the middle of a flow">
+    <munit:behavior>
+      <munit:set-event>
+        <munit:attributes value="#[{headers: {client_id: 'abc123'}, requestPath: '/orders'}]"/>
+      </munit:set-event>
+    </munit:behavior>
+    <munit:execution>
+      <flow-ref name="middle"/>
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-equals actual="#[payload.id]" expected="#['m-middle']"/>
+      <munit-tools:assert-equals actual="#[payload.n]" expected="#[1042.0]"/>
+      <munit-tools:assert-equals actual="#[attributes]" expected="#[{headers: {client_id: 'abc123'}, requestPath: '/orders'}]"/>
+      <munit-tools:assert-equals actual="#[vars.kept]" expected="#['variable']"/>
+      <munit-tools:assert-equals actual="#[sizeOf(((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-middle') map read($, &quot;application/json&quot;)))]" expected="#[1]"/>
+      <munit-tools:assert-equals actual="#[((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-middle') map read($, &quot;application/json&quot;))[0].&quot;tenavu.audit.resource.id&quot;]" expected="#['1042']"/>
+      <munit-tools:assert-equals actual="#[sizeOf(((readUrl(&quot;file://&quot; ++ p('tenavu.test.log'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter (($ startsWith &quot;WARN  com.tenavu.audit: &quot;) and ($ contains 'middle/'))))]" expected="#[1]"/>
+    </munit:validation>
+  </munit:test>
+
+  <munit:test name="A failing expression fails the step" expectedErrorType="MULE:EXPRESSION">
+    <munit:execution>
+      <flow-ref name="failing-expression"/>
+    </munit:execution>
+  </munit:test>
+
+  <munit:test name="Empty action">
+    <munit:execution>
+      <flow-ref name="empty-action"/>
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-equals actual="#[sizeOf(((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-empty') map read($, &quot;application/json&quot;)))]" expected="#[0]"/>
+      <munit-tools:assert-equals actual="#[sizeOf(((readUrl(&quot;file://&quot; ++ p('tenavu.test.log'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter (($ startsWith &quot;WARN  com.tenavu.audit: &quot;) and ($ contains 'empty-action/'))))]" expected="#[1]"/>
+      <munit-tools:assert-equals actual="#[((readUrl(&quot;file://&quot; ++ p('tenavu.test.log'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter (($ startsWith &quot;WARN  com.tenavu.audit: &quot;) and ($ contains 'empty-action/')))[0] contains &quot;action&quot;]" expected="#[true]"/>
+    </munit:validation>
+  </munit:test>
+
+  <munit:test name="From the request">
+    <munit:enable-flow-sources>
+      <munit:enable-flow-source value="from-request"/>
+    </munit:enable-flow-sources>
+    <munit:execution>
+      <http:request config-ref="out" method="GET" path="/t/from-request">
+        <http:headers><![CDATA[#[{client_id: "abc123"}]]]></http:headers>
+      </http:request>
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-equals actual="#[((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-request') map read($, &quot;application/json&quot;))[0].&quot;tenavu.audit.client.id&quot;]" expected="#['abc123']"/>
+    </munit:validation>
+  </munit:test>
+
+  <munit:test name="Passed by the application">
+    <munit:enable-flow-sources>
+      <munit:enable-flow-source value="passed"/>
+    </munit:enable-flow-sources>
+    <munit:execution>
+      <http:request config-ref="out" method="GET" path="/t/passed">
+        <http:headers><![CDATA[#[{client_id: "abc123"}]]]></http:headers>
+      </http:request>
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-equals actual="#[((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-passed') map read($, &quot;application/json&quot;))[0].&quot;tenavu.audit.client.id&quot;]" expected="#['batch-job']"/>
+    </munit:validation>
+  </munit:test>
+
+  <munit:test name="Header only">
+    <munit:enable-flow-sources>
+      <munit:enable-flow-source value="header-only"/>
+    </munit:enable-flow-sources>
+    <munit:execution>
+      <http:request config-ref="out" method="GET" path="/t/header-only">
+        <http:headers><![CDATA[#[{"x-tenavu-business-key": "m-from-header"}]]]></http:headers>
+      </http:request>
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-equals actual="#[sizeOf(((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-header') map read($, &quot;application/json&quot;)))]" expected="#[1]"/>
+      <munit-tools:assert-equals actual="#[((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-header') map read($, &quot;application/json&quot;))[0].&quot;tenavu.business.key&quot;]" expected="#[null]"/>
+      <munit-tools:assert-equals actual="#[((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-header') map read($, &quot;application/json&quot;))[0].&quot;tenavu.audit.client.id&quot;]" expected="#['anonymous']"/>
+    </munit:validation>
+  </munit:test>
+
+  <munit:test name="No HTTP source">
+    <munit:enable-flow-sources>
+      <munit:enable-flow-source value="scheduled"/>
+    </munit:enable-flow-sources>
+    <munit:execution>
+      <munit-tools:sleep time="3000"/>
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-equals actual="#[sizeOf(((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-scheduler') map read($, &quot;application/json&quot;)))]" expected="#[1]"/>
+      <munit-tools:assert-equals actual="#[((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-scheduler') map read($, &quot;application/json&quot;))[0].&quot;tenavu.audit.client.id&quot;]" expected="#['anonymous']"/>
+      <munit-tools:assert-equals actual="#[sizeOf(((readUrl(&quot;file://&quot; ++ p('tenavu.test.log'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter (($ startsWith &quot;WARN  com.tenavu.audit: &quot;) and ($ contains 'scheduled/'))))]" expected="#[0]"/>
+    </munit:validation>
+  </munit:test>
+
+  <munit:test name="Concurrent executions">
+    <munit:enable-flow-sources>
+      <munit:enable-flow-source value="concurrent"/>
+    </munit:enable-flow-sources>
+    <munit:execution>
+      <foreach collection="#[[1]]">
+        <parallel-foreach collection="#[1 to 40]">
+          <http:request config-ref="out" method="GET" path="/t/concurrent">
+            <http:headers><![CDATA[#[{"X-Correlation-ID": "corr-" ++ payload}]]]></http:headers>
+            <http:query-params><![CDATA[#[{key: "m-concurrent-" ++ payload}]]]></http:query-params>
+          </http:request>
+        </parallel-foreach>
+      </foreach>
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-equals actual="#[sizeOf(((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-concurrent-') map read($, &quot;application/json&quot;)))]" expected="#[40]"/>
+      <munit-tools:assert-equals actual="#[sizeOf(((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-concurrent-') map read($, &quot;application/json&quot;)) filter ((($.&quot;tenavu.business.key&quot; splitBy &quot;-&quot;)[-1]) == (($.&quot;tenavu.correlation_id&quot; splitBy &quot;-&quot;)[-1])))]" expected="#[40]"/>
+      <munit-tools:assert-equals actual="#[sizeOf(((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-concurrent-') map read($, &quot;application/json&quot;)).&quot;tenavu.business.key&quot; distinctBy $)]" expected="#[40]"/>
+    </munit:validation>
+  </munit:test>
+</mule>

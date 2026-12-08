@@ -1,0 +1,46 @@
+# tenavu-audit: project context
+
+A Mule 4 extension that writes audit events following the tenavu common contract: who did what to
+which record, and with what outcome. Mule developers add it to an application as a Maven dependency.
+
+## Technology
+
+Stack: Mule 4, Mule SDK for Java, Java 17, Maven, MUnit, GitHub Actions
+Standards: none
+Delivery: B package (Maven Central, `com.tenavu`)
+Model: 2 release PR
+Integration branch: `main`
+Data: none
+Spec: OpenSpec, see openspec/
+Tracker: Linear brunosouzas, team SW, label mulesoft
+Approver: brunosouzas
+Docs: README.md, docs/, AGENTS.md; external: brain vault 10-personal/projects/mulesoft/tenavu/
+Article: none
+
+- Build: `mvn clean verify` (Java 17, Maven 3.9)
+- Test: `mvn clean verify` and `openspec validate --all --strict`; after moving the contract pin,
+  `scripts/contract-files.sh check <tenavu-contract checkout>`
+- CI (`.github/workflows/ci.yml`, reusable workflows of `tenavu/.github`): the build, the contract
+  copies, `openspec validate` and `actionlint` on every pull request, with no secret, and
+  `unit / verify` (profile `unit`)
+- Whole-application tests are in `tenavu/tenavu-tests`, not here: no `src/it`
+- Run locally: not applicable
+- Deliver and verify: nothing is released before the whole family is ready; a merge into `main`
+  delivers nothing
+
+## Rules for this repository
+
+- The behaviour shared by the family is owned by `tenavu/tenavu-contract`. A spec here references
+  it by section and never restates it; a gap in the contract is changed there first, in its own
+  pull request.
+- The conformance vectors of `tenavu-contract` run in this repository's tests, from a pinned commit.
+- Open source only: the build and every test run on Mule CE from public repositories, with no
+  credential, licence or enterprise artifact. What was not verified is listed in docs/limits.md.
+- The version stays `1.0.0-SNAPSHOT` until the release process removes it, tags and deploys to
+  Maven Central.
+- Libraries bundled with the connector stay at their latest versions, and the README's
+  "Dependencies" table lists them.
+- No `parent` POM shared with the other connectors; repeated CI and release steps are reusable
+  workflows in `tenavu/.github`.
+- Public names (XML prefix, operations, parameters, Java packages, event fields) are settled in
+  OpenSpec before the first publication: Maven Central releases cannot be removed.
