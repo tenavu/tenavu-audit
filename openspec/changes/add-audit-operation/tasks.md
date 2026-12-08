@@ -7,19 +7,24 @@
 ## 2. Project
 
 - [ ] 2.1 Maven project, `contract-files.sh` pinned to the merge of tenavu-contract#27, CI from
-  `tenavu/.github`, README, `docs/limits.md`. Verified by `mvn clean verify`.
+  `tenavu/.github`. Verified by `mvn clean verify` and a green CI run.
+- [ ] 2.2 README (with the `clientId` limit), `docs/limits.md`, and the Build, Test and CI lines of
+  `AGENTS.md`. Verified by `ReadmeSnippetsTest` (unit) and reading them against the spec.
 
-## 3. Event (`AuditEventTest`, unit)
+## 3. Event (unit)
 
-- [ ] 3.1 Build, normalise and validate: "Normalised names", "Oversized message", "Logger off",
-  "Unknown outcome", "Empty action" (`---`).
-- [ ] 3.2 Masking, key and user: "Key that looks like a card number", "Secret in the message",
-  "E-mail as resource id", "Default", "Released e-mail", "Released token"; the attribute vectors in
-  `FloorVectorsTest` (unit).
+- [ ] 3.1 `AuditEventTest`: "Normalised names", "Oversized message", "Logger off",
+  "Unknown outcome", "Empty action" (`---`), "Audit logger off".
+- [ ] 3.2 `AuditEventTest`: "Key that looks like a card number", "Secret in the message",
+  "E-mail as resource id", "Default", "Released e-mail", "Released token".
+- [ ] 3.3 `ContractVectorsTest`: the attribute masking vectors, and the process stage and business
+  key cases of `vectors/trace-points/fields.json`.
+- [ ] 3.4 `ConfigurationTest`: "No environment name", "Unknown API layer"; and the extension model
+  declares `outcome` required with no default ("Missing outcome in the XML") and no implicit
+  configuration ("No configuration"). The runtime refusing both is a case for `tenavu-tests`.
 
 ## 4. Operation (`src/test/munit/audit-test-suite.xml`, MUnit)
 
-- [ ] 4.1 "Refused request", "In the middle of a flow", "Empty action" (null), "From the request",
-  "Passed by the application", "No HTTP source", "Header only", "Alone", "Concurrent executions".
-- [ ] 4.2 "Missing outcome in the XML" and "No environment name" in `DeploymentFailureTest`
-  (integration).
+- [ ] 4.1 "Refused request", "In the middle of a flow" (also with `outcome` `ok`), "Empty action"
+  (null), "From the request", "Passed by the application", "No HTTP source", "Header only",
+  "Alone", "Concurrent executions".

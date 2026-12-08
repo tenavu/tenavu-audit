@@ -11,23 +11,22 @@ follows the same layout. No code is shared between connectors (ADR-001).
   void operation has no `target`. A returning operation can be added later without breaking anyone.
 - **`clientId` is a parameter with the default `#[attributes.headers.client_id]`.** It is visible
   in the model and replaceable. Rejected: remembering the header from the start of the request,
-  which needs a source listener and memory per execution. **Limit:** an earlier step that replaces
-  `attributes` (an HTTP request without `target`) makes the default give `anonymous`; the README
-  says to keep the value in a variable or give those steps a `target`.
+  which needs a source listener and memory per execution. **Limit:** after a step that replaces
+  `attributes`, the default reads the new ones. After an HTTP request without `target` that is the
+  response, so the event says `anonymous`, or the response's `client_id` header if the backend echoes
+  it: a wrong actor. The README says to keep the value in a variable or give those steps a `target`.
 - **`outcome` has no default.** A forgotten parameter must not record a success.
+- **The configuration is explicit** (`@NoImplicit`): an implicit one would be created at the first
+  execution, and its checks would then fail a flow instead of the deployment.
+- **Required parameters reach the operation unresolved** (`ParameterResolver`), so that a null
+  value is the connector's to handle and the XML still demands the attribute.
 - **Never failing the flow** covers what the connector does. An application expression that itself
   fails, fails as in any Mule step.
 - **`userId`** is written whole only with `releaseUserId`; the floor detectors still run.
 
 ## Risks
 
-- A null result of a required parameter may be rejected by the runtime before the operation runs.
-  Task 1.1 measures it first; if so, the three parameters are optional in the model and checked by
-  the connector, and this design is updated before going on.
+- The runtime may behave otherwise with a null required value. Task 1.1 measures it first; if the
+  decision above does not hold, the spec and this design are changed and accepted again.
 - log4j2 may drop or delay lines and the connector cannot see it. The README says so: a company
   that needs a durable trail routes `tenavu.audit` to an appender that gives it.
-
-## Open Questions
-
-- Whether a released `userId` skips the neutral detectors (an e-mail used as user id) must be said
-  in section 4 of the contract. This design assumes it does.

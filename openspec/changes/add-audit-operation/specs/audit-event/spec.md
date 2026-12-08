@@ -4,14 +4,18 @@ The audit event `tenavu-audit` writes, as section 4 of the tenavu contract defin
 ## ADDED Requirements
 
 ### Requirement: Event of section 4
-The event SHALL follow section 4 of the contract and be valid against `schemas/log-event.schema.json`, with Mule's `correlationId` as `tenavu.correlation_id`, the application identity and API layer of section 1, and no other field.
+The event SHALL follow section 4 of the contract and be valid against `schemas/log-event.schema.json`, with Mule's `correlationId` as `tenavu.correlation_id`, and the application identity and API layer of section 1. It SHALL NOT carry `trace_id`, `span_id` or `tenavu.flow.name`.
 
 #### Scenario: Normalised names
-- **WHEN** `action` is `UPDATE`, `resourceType` `Purchase Order`, `outcome` `SUCCESS` and no message is given
+- **WHEN** `action` is `UPDATE`, `resourceType` `Purchase Order`, `outcome` `success` and `message` is blank
 - **THEN** the INFO event has `update`, `purchase_order`, `success` and the body `update purchase_order`
 
 #### Scenario: No environment name
 - **WHEN** `tenavu.environment.name` is absent
+- **THEN** the application does not deploy and the error names the property
+
+#### Scenario: Unknown API layer
+- **WHEN** `tenavu.api.layer` is `backend`
 - **THEN** the application does not deploy and the error names the property
 
 ### Requirement: Business key
@@ -26,7 +30,7 @@ The event SHALL follow section 4 of the contract and be valid against `schemas/l
 - **THEN** the event has no business key
 
 ### Requirement: Masking
-The floor and the neutral detectors SHALL run on the event's values as section 2 says for values outside `content` and `payload`, with the cases of `vectors/masking/attributes.json` that need no policy. A value masking leaves invalid for a required field means no event.
+The floor and the neutral detectors SHALL run on the event's values as section 2 says for values outside `content` and `payload`, with the cases of `vectors/masking/attributes.json` that need no policy. A name or id that masking would change is treated as section 4 says, never written masked in part.
 
 #### Scenario: Secret in the message
 - **WHEN** `message` holds a Bearer token
@@ -34,10 +38,10 @@ The floor and the neutral detectors SHALL run on the event's values as section 2
 
 #### Scenario: E-mail as resource id
 - **WHEN** `resourceId` is an e-mail address
-- **THEN** it is written `[REDACTED]`
+- **THEN** the event has no resource id and records it in `tenavu.masked_fields`
 
 ### Requirement: User id
-`userId` SHALL be written as `[REDACTED]` unless the configuration has `releaseUserId="true"`. A released value SHALL pass the floor detectors only.
+`userId` SHALL be written as `[REDACTED]` unless the configuration has `releaseUserId="true"`, and left out when null or empty. A released value is masked as section 4 says.
 
 #### Scenario: Default
 - **WHEN** `userId` is `maria` and nothing is configured
@@ -52,11 +56,11 @@ The floor and the neutral detectors SHALL run on the event's values as section 2
 - **THEN** `user.id` is `[REDACTED]`
 
 ### Requirement: Logger and size
-The event SHALL be one line of JSON at INFO on the log4j2 logger `tenavu.audit`. The size rule of section 1 applies and no field of an audit event is dropped for it.
+The event SHALL be one line of JSON at INFO on the log4j2 logger `tenavu.audit`. The size rule of section 1 applies and `body` is cut as section 4 says.
 
 #### Scenario: Oversized message
 - **WHEN** `message` alone passes 7168 bytes
-- **THEN** the event is written whole with `tenavu.truncated` true
+- **THEN** the body is its first 500 characters and `...`
 
 #### Scenario: Logger off
 - **WHEN** `tenavu.audit` is set above INFO
