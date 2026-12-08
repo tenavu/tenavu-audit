@@ -24,9 +24,17 @@ follows the same layout. No code is shared between connectors (ADR-001).
   fails, fails as in any Mule step.
 - **`userId`** is written whole only with `releaseUserId`; the floor detectors still run.
 
+## Measured (task 1.1, Mule CE 4.9.0, MUnit 3.6.3, 2026-12-08)
+
+- A required `ParameterResolver<String>` given `#[null]`, a missing variable or a missing attribute
+  reaches the operation: `resolve()` returns null and nothing is thrown.
+- In a scheduler flow `attributes` is null: the `clientId` default is null and nothing fails.
+- A value selected from a JSON payload arrives plain in a `String` parameter, and as a repeatable
+  JSON stream in a `TypedValue<Object>` one (`resourceId`, `businessKey`), which is parsed.
+
+The decisions above hold.
+
 ## Risks
 
-- The runtime may behave otherwise with a null required value. Task 1.1 measures it first; if the
-  decision above does not hold, the spec and this design are changed and accepted again.
 - log4j2 may drop or delay lines and the connector cannot see it. The README says so: a company
   that needs a durable trail routes `tenavu.audit` to an appender that gives it.
