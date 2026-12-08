@@ -6,7 +6,7 @@
 
 ## 2. Project
 
-- [ ] 2.1 Maven project, `contract-files.sh` pinned to the merge of tenavu-contract#27, CI from
+- [x] 2.1 Maven project, `contract-files.sh` pinned to the merge of tenavu-contract#27, CI from
   `tenavu/.github`. Verified by `mvn clean verify` and a green CI run.
 - [x] 2.2 README (with the `clientId` limit), `docs/limits.md`, and the Build, Test and CI lines of
   `AGENTS.md`. Verified by `ReadmeSnippetsTest` (unit) and reading them against the spec.
