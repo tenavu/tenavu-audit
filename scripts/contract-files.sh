@@ -25,7 +25,8 @@ git -C "$contract" cat-file -e "$commit^{commit}"
 # "<contract path> <copy>": the event's schema and the vectors this connector's tests run.
 files=$(
   for path in schemas/log-event.schema.json vectors/vectors.schema.json \
-    vectors/masking/attributes.json vectors/trace-points/fields.json; do
+    vectors/masking/floor.json vectors/masking/attributes.json \
+    vectors/trace-points/fields.json; do
     echo "$path $pinned/$path"
   done
 )

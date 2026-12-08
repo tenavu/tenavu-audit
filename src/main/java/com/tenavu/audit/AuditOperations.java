@@ -50,8 +50,12 @@ public class AuditOperations {
       @Summary("The client application. The default is the request header client_id.") String clientId,
       @Optional @Summary("The end user, written as [REDACTED] unless the configuration releases it.") String userId,
       @Optional @Example("Order cancelled") @Summary("The event's body.") String message) {
+    // Resolved outside the writer: an expression of the application that fails, fails the step.
+    String done = action.resolve();
+    String type = resourceType.resolve();
+    String result = outcome.resolve();
     writer.write(config.settings(), config.releaseUserId(), correlation.getCorrelationId(),
-        () -> new AuditEvent.Input(action.resolve(), resourceType.resolve(), outcome.resolve(),
+        () -> new AuditEvent.Input(done, type, result,
             Values.scalar(resourceId), Values.scalar(businessKey), clientId, userId, message),
         location.getLocation());
   }

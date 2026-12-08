@@ -6,6 +6,9 @@ follows the same layout. No code is shared between connectors (ADR-001).
 
 ## Decisions
 
+- **Public names**, as the sibling's: artifact `com.tenavu:tenavu-audit-connector`, extension
+  `Tenavu Audit`, namespace `http://tenavu.com/schema/mule/tenavu-audit`, Java package
+  `com.tenavu.audit`.
 - **One void operation, `audit`.** In the Mule SDK an operation that returns a value replaces the
   payload when it has no `target`. An audit step in the middle of a flow must not do that, and a
   void operation has no `target`. A returning operation can be added later without breaking anyone.

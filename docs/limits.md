@@ -8,7 +8,7 @@
 - It returns nothing to the flow.
 - It does not detect `denied` by itself, and keeps no business key or client id from an earlier step.
 - It reads no client id or user from API Manager policies or tokens.
-- No `trace_id` or `span_id`.
+- No `trace_id` or `span_id`: no supported way to read them on Mule 4.9 was found.
 
 ## How it behaves at the edges
 

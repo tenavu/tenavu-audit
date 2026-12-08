@@ -1,4 +1,5 @@
 a5f4a659ab527fcd42f0e067081fc226bd4d80a137575eddcf61904f729ace5c  src/test/resources/contract/schemas/log-event.schema.json
 a8919afcf9eb49137d0861e8510eef3e34246c8ea9ce6877febd4271d107b8ba  src/test/resources/contract/vectors/vectors.schema.json
+16f5d86e1cad38848b65b6047d17223c11c4dbfa9227b5196c58fc6caeb63f98  src/test/resources/contract/vectors/masking/floor.json
 e3a4289f0426091ff6e953c097cc152370ef603939bed3e22e6f72e2a7c27133  src/test/resources/contract/vectors/masking/attributes.json
 ee917b21697050f623d9932a2b26f6e38bf6072eeea0778b361444c334da0410  src/test/resources/contract/vectors/trace-points/fields.json

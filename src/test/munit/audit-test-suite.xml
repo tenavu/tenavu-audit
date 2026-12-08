@@ -43,6 +43,10 @@
     <tenavu-audit:audit config-ref="audit" action="update" resourceType="order" outcome="ok" resourceId="#[payload]"/>
   </flow>
 
+  <flow name="failing-expression">
+    <tenavu-audit:audit config-ref="audit" action="update" resourceType="order" outcome="#[1 / 0]"/>
+  </flow>
+
   <flow name="empty-action">
     <tenavu-audit:audit config-ref="audit" action="#[null]" resourceType="order" outcome="success" businessKey="m-empty"/>
   </flow>
@@ -76,7 +80,8 @@
     <tenavu-audit:audit config-ref="audit" action="update" resourceType="order" outcome="success" businessKey="m-scheduler"/>
   </flow>
 
-  <munit:test name="README example">
+  <!-- This application has no other tenavu connector. -->
+  <munit:test name="Alone">
     <munit:execution>
       <flow-ref name="example"/>
     </munit:execution>
@@ -98,18 +103,29 @@
   </munit:test>
 
   <munit:test name="In the middle of a flow">
+    <munit:behavior>
+      <munit:set-event>
+        <munit:attributes value="#[{headers: {client_id: 'abc123'}, requestPath: '/orders'}]"/>
+      </munit:set-event>
+    </munit:behavior>
     <munit:execution>
       <flow-ref name="middle"/>
     </munit:execution>
     <munit:validation>
       <munit-tools:assert-equals actual="#[payload.id]" expected="#['m-middle']"/>
       <munit-tools:assert-equals actual="#[payload.n]" expected="#[1042.0]"/>
-      <munit-tools:assert-equals actual="#[attributes]" expected="#[null]"/>
+      <munit-tools:assert-equals actual="#[attributes]" expected="#[{headers: {client_id: 'abc123'}, requestPath: '/orders'}]"/>
       <munit-tools:assert-equals actual="#[vars.kept]" expected="#['variable']"/>
       <munit-tools:assert-equals actual="#[sizeOf(((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-middle') map read($, &quot;application/json&quot;)))]" expected="#[1]"/>
       <munit-tools:assert-equals actual="#[((readUrl(&quot;file://&quot; ++ p('tenavu.test.events'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter ($ contains 'm-middle') map read($, &quot;application/json&quot;))[0].&quot;tenavu.audit.resource.id&quot;]" expected="#['1042']"/>
       <munit-tools:assert-equals actual="#[sizeOf(((readUrl(&quot;file://&quot; ++ p('tenavu.test.log'), &quot;text/plain&quot;) splitBy &quot;\n&quot;) filter (($ startsWith &quot;WARN  com.tenavu.audit: &quot;) and ($ contains 'middle/'))))]" expected="#[1]"/>
     </munit:validation>
+  </munit:test>
+
+  <munit:test name="A failing expression fails the step" expectedErrorType="MULE:EXPRESSION">
+    <munit:execution>
+      <flow-ref name="failing-expression"/>
+    </munit:execution>
   </munit:test>
 
   <munit:test name="Empty action">
