@@ -24,7 +24,7 @@
 - Only Mule CE 4.9.0, in MUnit. No later runtime, no enterprise runtime, no CloudHub.
 - This repository's tests check what the extension declares, not a deployment. That Mule CE 4.9.0
   refuses an application with no `outcome`, with no configuration, with no `tenavu.environment.name`
-  or with another `tenavu.api.layer` is tested in
+  or with a `tenavu.api.layer` other than `experience`, `process` or `system` is tested in
   [tenavu-tests](https://github.com/tenavu/tenavu-tests/tree/main/src/it/tenavu-audit), run on
   demand. For the first two, that test skips the check `mule-maven-plugin` makes at build time,
   which refuses them first.
