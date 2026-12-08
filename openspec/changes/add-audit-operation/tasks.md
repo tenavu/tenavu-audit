@@ -14,11 +14,12 @@
 ## 3. Event (unit)
 
 - [ ] 3.1 `AuditEventTest`: "Normalised names", "Oversized message", "Logger off",
-  "Unknown outcome", "Empty action" (`---`), "Audit logger off".
+  "Unknown outcome", "Empty action" (`---`), "Audit logger off", "Outcome in capitals", "Sensitive name";
+  the cut at 500 and 501 code points, with one outside the Basic Multilingual Plane at the edge.
 - [ ] 3.2 `AuditEventTest`: "Key that looks like a card number", "Secret in the message",
-  "E-mail as resource id", "Default", "Released e-mail", "Released token".
+  "E-mail as resource id", "Resource id value", "Default", "Released e-mail", "Released token".
 - [ ] 3.3 `ContractVectorsTest`: the attribute masking vectors, and the process stage and business
-  key cases of `vectors/trace-points/fields.json`.
+  key cases of `vectors/trace-points/fields.json`, the latter for `resourceId` too.
 - [ ] 3.4 `ConfigurationTest`: "No environment name", "Unknown API layer"; and the extension model
   declares `outcome` required with no default ("Missing outcome in the XML") and no implicit
   configuration ("No configuration"). The runtime refusing both is a case for `tenavu-tests`.

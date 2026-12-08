@@ -4,11 +4,19 @@ The audit event `tenavu-audit` writes, as section 4 of the tenavu contract defin
 ## ADDED Requirements
 
 ### Requirement: Event of section 4
-The event SHALL follow section 4 of the contract and be valid against `schemas/log-event.schema.json`, with Mule's `correlationId` as `tenavu.correlation_id`, and the application identity and API layer of section 1. It SHALL NOT carry `trace_id`, `span_id` or `tenavu.flow.name`.
+The event SHALL follow section 4 of the contract and be valid against `schemas/log-event.schema.json`, with Mule's `correlationId` as `tenavu.correlation_id`, and the application identity and API layer of section 1. `trace_id` and `span_id` follow section 1. It SHALL NOT carry `tenavu.flow.name`.
 
 #### Scenario: Normalised names
 - **WHEN** `action` is `UPDATE`, `resourceType` `Purchase Order`, `outcome` `success` and `message` is blank
 - **THEN** the INFO event has `update`, `purchase_order`, `success` and the body `update purchase_order`
+
+#### Scenario: Outcome in capitals
+- **WHEN** `outcome` is `SUCCESS`
+- **THEN** no audit event is written
+
+#### Scenario: Sensitive name
+- **WHEN** `action` holds an e-mail address
+- **THEN** no audit event is written, and none with `redacted` in its place
 
 #### Scenario: No environment name
 - **WHEN** `tenavu.environment.name` is absent
@@ -36,6 +44,10 @@ The floor and the neutral detectors SHALL run on the event's values as section 2
 - **WHEN** `message` holds a Bearer token
 - **THEN** the body has `[REDACTED]` in its place and `body` is in `tenavu.masked_fields`
 
+#### Scenario: Resource id value
+- **WHEN** `resourceId` is the number `1042.0`, or text of 129 code points
+- **THEN** the event has `1042` in the first case and no resource id in the second
+
 #### Scenario: E-mail as resource id
 - **WHEN** `resourceId` is an e-mail address
 - **THEN** the event has no resource id and records it in `tenavu.masked_fields`
@@ -60,7 +72,7 @@ The event SHALL be one line of JSON at INFO on the log4j2 logger `tenavu.audit`.
 
 #### Scenario: Oversized message
 - **WHEN** `message` alone passes 7168 bytes
-- **THEN** the body is its first 500 characters and `...`
+- **THEN** the body is its first 500 code points and `...`
 
 #### Scenario: Logger off
 - **WHEN** `tenavu.audit` is set above INFO
