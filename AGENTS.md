@@ -37,7 +37,10 @@ Article: none
 - Open source only: the build and every test run on Mule CE from public repositories, with no
   credential, licence or enterprise artifact. What was not verified is listed in docs/limits.md.
 - The version stays `1.0.0-SNAPSHOT` until the release process removes it, tags and deploys to
-  Maven Central.
+  Maven Central. The one exception is `snapshot.yml`: it publishes that SNAPSHOT to the Central
+  Portal's snapshot repository by hand, so that `tenavu-examples` resolves it as it will resolve the
+  release, and is off until the owner sets `MAVEN_SNAPSHOT_PUBLISH`. Its deploy step passes the
+  settings `setup-java` writes with the Central token; `.mvn/settings.xml` stays without servers.
 - Libraries bundled with the connector stay at their latest versions, and the README's
   "Dependencies" table lists them.
 - No `parent` POM shared with the other connectors; repeated CI and release steps are reusable
