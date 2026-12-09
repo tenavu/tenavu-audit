@@ -25,7 +25,8 @@ Article: none
   `unit / verify` (profile `unit`)
 - Whole-application tests are in `tenavu/tenavu-tests`, not here: no `src/it`
 - Run locally: not applicable
-- Deliver and verify: nothing is released before the whole family is ready; a merge into `main`
+- Deliver and verify: a SNAPSHOT by hand, docs/snapshot.md; nothing is released before the whole
+  family is ready; a merge into `main`
   delivers nothing
 
 ## Rules for this repository
@@ -38,7 +39,7 @@ Article: none
   credential, licence or enterprise artifact. What was not verified is listed in docs/limits.md.
 - The version stays `1.0.0-SNAPSHOT` until the release process removes it, tags and deploys to
   Maven Central. The one exception is `snapshot.yml`: it publishes that SNAPSHOT to the Central
-  Portal's snapshot repository by hand, so that `tenavu-examples` resolves it as it will resolve the
+  Portal's snapshot repository by hand, so that `tenavu-examples` and `tenavu-tests` resolve it as they will resolve the
   release, and is off until the owner sets `MAVEN_SNAPSHOT_PUBLISH`. Its deploy step passes the
   settings `setup-java` writes with the Central token; `.mvn/settings.xml` stays without servers.
 - Libraries bundled with the connector stay at their latest versions, and the README's
