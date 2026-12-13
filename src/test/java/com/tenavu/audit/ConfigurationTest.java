@@ -5,18 +5,22 @@
  */
 package com.tenavu.audit;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
+import java.lang.reflect.Proxy;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mule.runtime.api.component.ConfigurationProperties;
 
 class ConfigurationTest {
 
@@ -58,5 +62,24 @@ class ConfigurationTest {
   void noImplicitConfiguration() {
     assertTrue(TenavuAuditConfig.class
         .isAnnotationPresent(org.mule.runtime.extension.api.annotation.NoImplicit.class));
+  }
+
+  @Test
+  @DisplayName("A deployment prepares the first event and writes none")
+  void deploymentPrepares() throws Exception {
+    RecordingLogger events = new RecordingLogger(true);
+    RecordingLogger warnings = new RecordingLogger(true);
+    TenavuAuditConfig config = new TenavuAuditConfig() {
+      @Override
+      AuditWriter writer() {
+        return new AuditWriter(events, warnings);
+      }
+    };
+    config.properties = (ConfigurationProperties) Proxy.newProxyInstance(getClass().getClassLoader(),
+        new Class<?>[] {ConfigurationProperties.class}, (proxy, method, arguments) ->
+            Optional.ofNullable(Settings.ENVIRONMENT.equals(arguments[0]) ? "test" : null));
+    config.initialise();
+    assertEquals(List.of("tenavu-audit: the first event is prepared, built and not written"), warnings.messages);
+    assertTrue(events.messages.isEmpty());
   }
 }

@@ -22,6 +22,11 @@
   consumed.
 - Nothing of an event is dropped for size: one over 7168 bytes (a very long client id or name) is
   written whole with `tenavu.truncated`, and a platform may cut that line.
+- The first request after a start takes longer than the next ones. At the deployment the connector builds one
+  made-up event and does not write it, so that its classes are loaded by then. If this step fails, one
+  warning is written and the application deploys. What it is worth together with `tenavu-logger`'s is in
+  [its performance page](https://github.com/tenavu/tenavu-logger/blob/main/docs/performance.md#the-first-request-with-the-first-event-prepared-at-the-deployment);
+  it was not measured alone.
 
 ## Where it ran
 

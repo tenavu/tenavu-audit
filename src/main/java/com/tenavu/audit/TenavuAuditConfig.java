@@ -20,6 +20,7 @@ import org.mule.runtime.extension.api.annotation.Operations;
 import org.mule.runtime.extension.api.annotation.param.Optional;
 import org.mule.runtime.extension.api.annotation.param.Parameter;
 import org.mule.runtime.extension.api.annotation.param.display.Summary;
+import org.slf4j.LoggerFactory;
 
 /** What every audit event of the application shares. */
 @Configuration(name = "config")
@@ -47,6 +48,12 @@ public class TenavuAuditConfig implements Initialisable {
       throw new InitialisationException(
           I18nMessageFactory.createStaticMessage("tenavu-audit: " + e.getMessage()), e, this);
     }
+    writer().prepare(settings);
+  }
+
+  /** Apart so that a test can watch what the deployment does with it. */
+  AuditWriter writer() {
+    return new AuditWriter(LoggerFactory.getLogger(AuditEvent.LOGGER), LoggerFactory.getLogger(AuditWriter.WARNINGS));
   }
 
   Settings settings() {
