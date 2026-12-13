@@ -26,26 +26,32 @@ and in section 4 of the
 | `AuditOperations` | the operation and its parameters |
 | `AuditWriter` | writes the line to `tenavu.audit`, or a warning to `com.tenavu.audit` |
 | `AuditEvent` | the fields of the line, each under its own rule |
-| `Values` | reads an identifier without consuming a stream of the application |
+| `Values` | reads an identifier without consuming a stream of the application, and writes the names in snake_case |
 | `Json` | writes the JSON |
 | `internal/mask/` | finds secrets, cards and personal data in a text |
 
-**The masking is a copy.** `internal/mask/` came from tenavu-logger, and tenavu-errors has the same copy.
-There is no shared library. A rule that changes for the family changes in the contract first, with its
-vectors, and then in each of the three connectors.
+**The masking is a copy.** The detectors came from tenavu-logger (`internal/policy/` there), without its data
+policy, and tenavu-errors has the same files as here. There is no shared library: a rule that changes for
+the family changes in the contract first, with its vectors, and then in each of the three connectors.
 
 ## The contract
 
 `src/test/resources/contract/` has copies of the contract's schema and vectors, from the commit in its file
-`commit`. The tests check the lines against them, so the build needs no network. They are not in the
-connector's jar.
+`commit`. The tests check the lines against these copies and do not fetch the contract. They are not in
+the connector's jar.
 
 A merge in the contract changes nothing here until the commit moves, in a pull request of this repository:
 
 1. Put the new commit in `src/test/resources/contract/commit`. It must be on the contract's `main`: the CI
    refuses another one.
 2. Run `scripts/contract-files.sh update <folder of tenavu-contract>`. Do not edit the copies by hand.
-3. Run `mvn clean verify`, and change the code that fails.
+3. Read what changed in the contract's `docs/contract.md` between the two commits: section 4, and what it takes
+   from sections 1 (names, identifiers, size) and 2 (masking).
+4. Change the code, with a test in `AuditEventTest` and, when the behaviour changes, the spec in `openspec/`.
+5. Run `mvn clean verify`.
+
+**A green build is not enough.** Section 4 has no vectors, so the copies do not show a rule that changed there.
+A new file of vectors only arrives after you add it to the list in `scripts/contract-files.sh`.
 
 The version that each line carries, `tenavu.contract.version`, is written in `AuditEvent`.
 

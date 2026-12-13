@@ -14,7 +14,7 @@ Data: none
 Spec: OpenSpec, see openspec/
 Tracker: Linear brunosouzas, team SW, label mulesoft
 Approver: brunosouzas
-Docs: README.md, docs/, AGENTS.md; external: brain vault 10-personal/projects/mulesoft/tenavu/
+Docs: README.md, docs/, AGENTS.md; external: `tenavu/site` `content/docs/{en,pt}/audit/` (brunosouzas), brain vault 10-personal/projects/mulesoft/tenavu/
 Article: none
 
 - Build: `mvn clean verify` (Java 17, Maven 3.9)
