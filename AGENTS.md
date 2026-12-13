@@ -25,9 +25,8 @@ Article: none
   `unit / verify` (profile `unit`)
 - Whole-application tests are in `tenavu/tenavu-tests`, not here: no `src/it`
 - Run locally: not applicable
-- Deliver and verify: a SNAPSHOT by hand, docs/snapshot.md; nothing is released before the whole
-  family is ready; a merge into `main`
-  delivers nothing
+- Deliver and verify: docs/release.md for a version, docs/snapshot.md for a SNAPSHOT by hand. Nothing is released
+  before the whole family is ready; until the owner turns the switches on, a merge into `main` delivers nothing
 
 ## Rules for this repository
 
