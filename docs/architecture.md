@@ -47,7 +47,7 @@ A merge in the contract changes nothing here until the commit moves, in a pull r
 2. Run `scripts/contract-files.sh update <folder of tenavu-contract>`. Do not edit the copies by hand.
 3. Read what changed in the contract's `docs/contract.md` between the two commits: section 4, and what it takes
    from sections 1 (names, identifiers, size) and 2 (masking).
-4. Change the code, with a test in `AuditEventTest` and, when the behaviour changes, the spec in `openspec/`.
+4. If a rule changed, change the code, with a test in `AuditEventTest` and the spec in `openspec/`.
 5. Run `mvn clean verify`.
 
 **A green build is not enough.** Section 4 has no vectors, so the copies do not show a rule that changed there.
