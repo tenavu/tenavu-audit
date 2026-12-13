@@ -24,6 +24,8 @@ Article: none
   copies, `openspec validate` and `actionlint` on every pull request, with no secret, and
   `unit / verify` (profile `unit`)
 - Whole-application tests are in `tenavu/tenavu-tests`, not here: no `src/it`
+- Required checks on `main`: `build / verify`, `openspec / validate`, `workflows / lint`. Renaming a
+  job changes the ruleset and the gate of `release.yml`
 - Run locally: not applicable
 - Deliver and verify: docs/release.md for a version, docs/snapshot.md for a SNAPSHOT by hand. Nothing is released
   before the whole family is ready; until the owner turns the switches on, a merge into `main` delivers nothing
@@ -42,8 +44,8 @@ Article: none
 - The version stays `1.0.0-SNAPSHOT` until the release process removes it, tags and deploys to
   Maven Central. The one exception is `snapshot.yml`: it publishes that SNAPSHOT to the Central
   Portal's snapshot repository by hand, so that `tenavu-examples` and `tenavu-tests` resolve it as they will resolve the
-  release, and is off until the owner sets `MAVEN_SNAPSHOT_PUBLISH`. Its deploy step passes the
-  settings `setup-java` writes with the Central token; `.mvn/settings.xml` stays without servers.
+  release, and is off until the owner sets `MAVEN_SNAPSHOT_PUBLISH`. Its deploy step and the one of
+  `release.yml` pass the settings `setup-java` writes with the Central token; `.mvn/settings.xml` stays without servers.
 - Libraries bundled with the connector stay at their latest versions, and the README's
   "Dependencies" table lists them.
 - No `parent` POM shared with the other connectors; repeated CI and release steps are reusable

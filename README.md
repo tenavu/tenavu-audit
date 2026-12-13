@@ -6,7 +6,8 @@ JSON. It is part of [tenavu](https://tenavu.com) and needs no other connector of
 **How to use it: [tenavu.com/docs/audit](https://tenavu.com/docs/audit/)**, also
 [in Portuguese](https://tenavu.com/pt/docs/audit/).
 
-Version 1.0.0 is not released. What exists is `1.0.0-SNAPSHOT`, to try, and it can change.
+Until 1.0.0 is on Maven Central (`com.tenavu:tenavu-audit-connector`), what exists is `1.0.0-SNAPSHOT`,
+to try, and it can change.
 
 ## In your application
 
