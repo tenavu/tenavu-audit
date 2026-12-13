@@ -13,7 +13,10 @@
 ## How it behaves at the edges
 
 - Each execution writes one event: a retry writes another.
-- The `clientId` default reads the current attributes (README, "Keep the client id").
+- An expression of the application that fails, fails the step: only what the connector does with the
+  values never fails the flow.
+- The `clientId` default reads the current attributes
+  ([Keep it at the start](https://tenavu.com/docs/audit/who-did-it/#keep-it-at-the-start)).
 - `resourceId` and `businessKey` read from a stream that is not repeatable are left out, not
   consumed.
 - Nothing of an event is dropped for size: one over 7168 bytes (a very long client id or name) is

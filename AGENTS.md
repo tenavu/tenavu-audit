@@ -31,6 +31,9 @@ Article: none
 
 ## Rules for this repository
 
+- How to use the connector is on tenavu.com, from `tenavu/site` (`content/docs/`), in English and Portuguese. The
+  README points there and does not repeat it. A change that a user must learn has its pull request there too, and a
+  release is not done before those docs match it, in both languages.
 - The behaviour shared by the family is owned by `tenavu/tenavu-contract`. A spec here references
   it by section and never restates it; a gap in the contract is changed there first, in its own
   pull request.
