@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.lang.reflect.Proxy;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -66,19 +65,21 @@ class ConfigurationTest {
   }
 
   @Test
-  @DisplayName("A deployment prepares the first event, with the settings it loaded")
+  @DisplayName("A deployment prepares the first event and writes none")
   void deploymentPrepares() throws Exception {
-    List<Settings> prepared = new ArrayList<>();
+    RecordingLogger events = new RecordingLogger(true);
+    RecordingLogger warnings = new RecordingLogger(true);
     TenavuAuditConfig config = new TenavuAuditConfig() {
       @Override
-      void prepare(Settings loaded) {
-        prepared.add(loaded);
+      AuditWriter writer() {
+        return new AuditWriter(events, warnings);
       }
     };
     config.properties = (ConfigurationProperties) Proxy.newProxyInstance(getClass().getClassLoader(),
         new Class<?>[] {ConfigurationProperties.class}, (proxy, method, arguments) ->
             Optional.ofNullable(Settings.ENVIRONMENT.equals(arguments[0]) ? "test" : null));
     config.initialise();
-    assertEquals(List.of(config.settings()), prepared);
+    assertEquals(List.of("tenavu-audit: the first event is prepared, built and not written"), warnings.messages);
+    assertTrue(events.messages.isEmpty());
   }
 }

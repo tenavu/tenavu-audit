@@ -303,5 +303,7 @@ class AuditEventTest {
     assertNull(new AuditWriter(events, warnings).prepare(null));
     assertTrue(events.messages.isEmpty());
     assertEquals(1, warnings.messages.size());
+    warnings.failing = true;
+    assertNull(new AuditWriter(events, warnings).prepare(null));
   }
 }

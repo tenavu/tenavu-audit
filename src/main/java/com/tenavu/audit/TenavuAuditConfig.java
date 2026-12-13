@@ -48,13 +48,12 @@ public class TenavuAuditConfig implements Initialisable {
       throw new InitialisationException(
           I18nMessageFactory.createStaticMessage("tenavu-audit: " + e.getMessage()), e, this);
     }
-    prepare(settings);
+    writer().prepare(settings);
   }
 
-  /** Apart so that a test can see that the deployment does it. */
-  void prepare(Settings loaded) {
-    new AuditWriter(LoggerFactory.getLogger(AuditEvent.LOGGER), LoggerFactory.getLogger(AuditWriter.WARNINGS))
-        .prepare(loaded);
+  /** Apart so that a test can watch what the deployment does with it. */
+  AuditWriter writer() {
+    return new AuditWriter(LoggerFactory.getLogger(AuditEvent.LOGGER), LoggerFactory.getLogger(AuditWriter.WARNINGS));
   }
 
   Settings settings() {
