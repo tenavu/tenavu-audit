@@ -76,10 +76,14 @@ One line of JSON at INFO on the log4j2 logger `tenavu.audit`, so it can go to an
 own:
 
 ```xml
-<AsyncLogger name="tenavu.audit" level="INFO" additivity="false">
+<AsyncLogger name="tenavu.audit" level="INFO">
   <AppenderRef ref="audit"/>
 </AsyncLogger>
 ```
+
+Do not add `additivity="false"` on CloudHub: in a test on CloudHub 2.0 (Mule 4.9.17), that setting on
+tenavu-logger's `tenavu.logger`, with a console appender of its own, removed every event from Runtime
+Manager with no error; it was not tested on `tenavu.audit`.
 
 The connector cannot see a line that log4j2 drops or delays. A company that needs a durable trail
 routes `tenavu.audit` to an appender that gives it.
