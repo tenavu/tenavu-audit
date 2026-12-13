@@ -6,14 +6,18 @@
 - No data policy file and no country pack: only the floor and the neutral detectors run.
 - No guaranteed delivery, no destination other than log4j2, no signing or ordering of records.
 - It returns nothing to the flow.
-- It does not detect `denied` by itself, and keeps no business key or client id from an earlier step.
+- It does not detect `denied` by itself, and keeps no business key or client id from an earlier step. The
+  business key is only what you pass, never a header, also when tenavu-logger adopts the one it received.
 - It reads no client id or user from API Manager policies or tokens.
 - No `trace_id` or `span_id`: no supported way to read them on Mule 4.9 was found.
 
 ## How it behaves at the edges
 
 - Each execution writes one event: a retry writes another.
-- The `clientId` default reads the current attributes (README, "Keep the client id").
+- An expression of the application that fails, fails the step: only what the connector does with the
+  values never fails the flow.
+- The `clientId` default reads the current attributes
+  ([Keep it at the start](https://tenavu.com/docs/audit/who-did-it/#keep-it-at-the-start)).
 - `resourceId` and `businessKey` read from a stream that is not repeatable are left out, not
   consumed.
 - Nothing of an event is dropped for size: one over 7168 bytes (a very long client id or name) is
