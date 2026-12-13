@@ -10,6 +10,10 @@ Portal, already validated: the owner opens
 
 A version on Maven Central cannot be removed or replaced. A mistake is fixed by a new version.
 
+By then the tag and the GitHub release exist. After a Drop, running the workflow again uploads the same
+commit; a fix in the code needs a new version, because the tag does not move. So look at the local build
+before merging the release pull request.
+
 Nothing here publishes by itself: both workflows are off until the repository variables below are `true`.
 
 ## One-time setup (owner)
@@ -18,12 +22,12 @@ The namespace, the signing key and the four secrets of `maven-central` are the o
 uses ([snapshot.md](snapshot.md)). What is missing for a release:
 
 1. The release App of the family, `tenavu-logger-release`, installed on this repository too.
-2. The environment `release-please`, with the variable `RELEASE_APP_CLIENT_ID` and the secret
-   `RELEASE_APP_PRIVATE_KEY` of that App, and a branch policy for `main` only: a workflow of another
-   branch must not read the key.
-3. The rulesets, the same as `tenavu-errors`: `baseline: long branches`, `main: pull request`,
+2. The rulesets, the same as `tenavu-errors`: `baseline: long branches`, `main: pull request`,
    `main: required checks` (`build / verify`, `openspec / validate`, `workflows / lint`) and `tags: v*`,
    with the App in the bypass list of the last one, so that only the App creates a tag.
+3. The environment `release-please`, with the variable `RELEASE_APP_CLIENT_ID` and the secret
+   `RELEASE_APP_PRIVATE_KEY` of that App, and a branch policy for `main` only: a workflow of another
+   branch must not read the key.
 4. The tag policy of `maven-central`:
    `gh api -X POST repos/tenavu/tenavu-audit/environments/maven-central/deployment-branch-policies -f name='v*' -f type=tag`
 5. The switches, last:
