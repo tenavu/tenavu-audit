@@ -24,7 +24,7 @@ and in section 4 of the
 | `TenavuAuditConfig` | the global element: `releaseUserId`, and the settings every line shares |
 | `Settings` | reads and checks the `tenavu.*` properties |
 | `AuditOperations` | the operation and its parameters |
-| `AuditWriter` | writes the line to `tenavu.audit`, or a warning to `com.tenavu.audit` |
+| `AuditWriter` | writes the line to `tenavu.audit`, or a warning to `com.tenavu.audit`; at the deployment it builds one made-up line and does not write it |
 | `AuditEvent` | the fields of the line, each under its own rule |
 | `Values` | reads an identifier without consuming a stream of the application, and writes the names in snake_case |
 | `Json` | writes the JSON |

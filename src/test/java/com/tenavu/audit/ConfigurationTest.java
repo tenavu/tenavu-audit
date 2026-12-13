@@ -5,18 +5,23 @@
  */
 package com.tenavu.audit;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mule.runtime.api.component.ConfigurationProperties;
 
 class ConfigurationTest {
 
@@ -58,5 +63,22 @@ class ConfigurationTest {
   void noImplicitConfiguration() {
     assertTrue(TenavuAuditConfig.class
         .isAnnotationPresent(org.mule.runtime.extension.api.annotation.NoImplicit.class));
+  }
+
+  @Test
+  @DisplayName("A deployment prepares the first event, with the settings it loaded")
+  void deploymentPrepares() throws Exception {
+    List<Settings> prepared = new ArrayList<>();
+    TenavuAuditConfig config = new TenavuAuditConfig() {
+      @Override
+      void prepare(Settings loaded) {
+        prepared.add(loaded);
+      }
+    };
+    config.properties = (ConfigurationProperties) Proxy.newProxyInstance(getClass().getClassLoader(),
+        new Class<?>[] {ConfigurationProperties.class}, (proxy, method, arguments) ->
+            Optional.ofNullable(Settings.ENVIRONMENT.equals(arguments[0]) ? "test" : null));
+    config.initialise();
+    assertEquals(List.of(config.settings()), prepared);
   }
 }

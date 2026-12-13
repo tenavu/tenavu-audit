@@ -6,6 +6,7 @@ package com.tenavu.audit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -285,5 +286,22 @@ class AuditEventTest {
     assertEquals("system", event.get("tenavu.api.layer").asText());
     assertEquals("denied", event.get("tenavu.outcome").asText());
     assertEquals("abc123", event.get("tenavu.audit.client.id").asText());
+  }
+
+  @Test
+  @DisplayName("Preparing builds an event and writes none")
+  void prepareWritesNothing() {
+    String line = new AuditWriter(events, warnings).prepare(settings(Map.of()));
+    assertTrue(line.contains("\"tenavu.audit.resource.id\":\"PREPARE-1\""), line);
+    assertTrue(events.messages.isEmpty());
+    assertTrue(warnings.messages.isEmpty());
+  }
+
+  @Test
+  @DisplayName("A failure while preparing is a warning")
+  void prepareNeverFails() {
+    assertNull(new AuditWriter(events, warnings).prepare(null));
+    assertTrue(events.messages.isEmpty());
+    assertEquals(1, warnings.messages.size());
   }
 }
