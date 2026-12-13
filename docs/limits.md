@@ -19,9 +19,22 @@
 - Nothing of an event is dropped for size: one over 7168 bytes (a very long client id or name) is
   written whole with `tenavu.truncated`, and a platform may cut that line.
 
+## Where it ran
+
+- In this repository's tests: Mule CE 4.9.0, in MUnit.
+- By hand on CloudHub 2.0, Mule 4.9.17 and Java 17, on 13 December 2026:
+  [tenavu-examples](https://github.com/tenavu/tenavu-examples), with a declined payment, and the
+  three APIs of [tenavu-tests/layers](https://github.com/tenavu/tenavu-tests/tree/main/layers),
+  where the process and system APIs wrote audit events with the outcomes `success`, `failure` and
+  `denied`.
+- By hand on CloudHub 2.0, Mule 4.13.2, the same day: an audit line sent by a Log4j appender reached
+  another application.
+
 ## Not verified
 
-- Only Mule CE 4.9.0, in MUnit. No later runtime, no enterprise runtime, no CloudHub.
+- No Mule version other than 4.9.0, 4.9.17 and 4.13.2, and no enterprise runtime outside
+  CloudHub 2.0.
+- No commercial log tool, and not the volume of a real application.
 - This repository's tests check what the extension declares, not a deployment. That Mule CE 4.9.0
   refuses an application with no `outcome`, with no configuration, with no `tenavu.environment.name`
   or with a `tenavu.api.layer` other than `experience`, `process` or `system` is tested in
